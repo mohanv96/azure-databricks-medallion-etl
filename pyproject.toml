@@ -1,0 +1,18 @@
+[project]
+name = "azure-databricks-medallion-etl"
+version = "0.1.0"
+description = "Config-driven Azure Databricks & PySpark Medallion (Bronze, Silver, Gold) ETL framework with Delta Lake MERGE, AQE performance tuning, DQ gates, and Databricks Workflows."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "pyyaml>=6.0.2",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "."]

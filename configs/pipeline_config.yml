@@ -1,0 +1,21 @@
+pipeline:
+  name: "retail-medallion-etl"
+  environment: "dev"
+  catalog: "workspace"
+  schema: "medallion_etl"
+  storage_mode: "demo" # "adls_gen2" for Azure ADLS Gen2 abfss:// paths, "demo" for Databricks workspace/local demo
+  adls_base_path: "abfss://datalake@stmedallionprod.dfs.core.windows.net/medallion"
+
+spark:
+  adaptive_query_execution: true
+  coalesce_partitions: true
+  skew_join_enabled: true
+  auto_broadcast_join_threshold_mb: 20
+  shuffle_partitions: "auto"
+  delta_auto_optimize: true
+  delta_optimize_write: true
+
+reliability:
+  max_retries: 2
+  quarantine_on_dq_failure: true
+  dq_min_pass_rate: 0.99

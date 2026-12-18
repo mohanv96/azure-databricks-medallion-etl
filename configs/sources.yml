@@ -1,0 +1,68 @@
+sources:
+  - name: "oracle_customers"
+    source_type: "oracle_jdbc"
+    enabled: true
+    bronze_table: "bronze_customers"
+    silver_table: "silver_customers"
+    primary_keys: ["customer_id"]
+    watermark_column: "updated_at"
+    partition_by: ["country"]
+    jdbc:
+      url_secret_scope: "kv-medallion-secrets"
+      url_secret_key: "oracle-jdbc-url"
+      table: "CRM.CUSTOMERS"
+      fetch_size: 10000
+      num_partitions: 8
+    dq_rules:
+      not_null: ["customer_id", "email", "country"]
+      unique: ["customer_id"]
+
+  - name: "adls_orders_csv"
+    source_type: "csv"
+    enabled: true
+    bronze_table: "bronze_orders"
+    silver_table: "silver_orders"
+    primary_keys: ["order_id"]
+    watermark_column: "order_timestamp"
+    partition_by: ["order_date"]
+    path: "landing/orders/*.csv"
+    options:
+      header: "true"
+      inferSchema: "false"
+      mode: "PERMISSIVE"
+    dq_rules:
+      not_null: ["order_id", "customer_id", "order_amount", "order_date"]
+      unique: ["order_id"]
+      min_values:
+        order_amount: 0.0
+
+  - name: "adls_order_events_json"
+    source_type: "json"
+    enabled: true
+    bronze_table: "bronze_order_events"
+    silver_table: "silver_order_events"
+    primary_keys: ["event_id"]
+    watermark_column: "event_ts"
+    partition_by: ["event_date"]
+    path: "landing/events/*.json"
+    options:
+      multiline: "false"
+    dq_rules:
+      not_null: ["event_id", "order_id", "event_type"]
+      unique: ["event_id"]
+
+  - name: "adls_products_parquet"
+    source_type: "parquet"
+    enabled: true
+    bronze_table: "bronze_products"
+    silver_table: "silver_products"
+    primary_keys: ["product_id"]
+    watermark_column: "updated_at"
+    partition_by: ["category"]
+    path: "landing/products/*.parquet"
+    options: {}
+    dq_rules:
+      not_null: ["product_id", "sku", "category", "unit_price"]
+      unique: ["product_id"]
+      min_values:
+        unit_price: 0.01
